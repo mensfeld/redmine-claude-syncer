@@ -125,7 +125,9 @@ class Database
   # @param conversation_id [String] the Claude conversation UUID
   # @param message_id [String] the Claude message UUID the attachment belongs to
   # @param attachment_key [String] stable idempotency key for the attachment
-  # @param kind [String] attachment kind (document, image, artifact, file)
+  # @param kind [String] attachment kind: document, image, code, file, artifact,
+  #   thinking, toolcall, toolresult, edit, project_doc (the export processor's
+  #   attachments) or source (a SourceArchive snapshot)
   # @param filename [String] the file name used in Redmine
   # @param redmine_attachment_id [Integer, nil] Redmine attachment ID if known
   # @return [void]
