@@ -21,6 +21,7 @@ class Syncer
   # Creates a new syncer with the given configuration
   #
   # @param config [Hash] configuration hash with Redmine and database settings
+  # @raise [RedmineClient::InvalidIdError] when an ID setting is not a base-10 integer
   def initialize(config)
     @config = config
     @logger = LogFile.logger(config[:log_file] || 'logs/sync.log')
@@ -28,7 +29,7 @@ class Syncer
 
     @human_user_id = config[:redmine_human_user_id]
     @claude_user_id = config[:redmine_claude_user_id]
-    @closed_status_id = config[:redmine_closed_status_id] || 5
+    @closed_status_id = RedmineClient.parse_id('REDMINE_CLOSED_STATUS_ID', config[:redmine_closed_status_id], 5)
 
     @db = Database.new(config[:database_path] || 'db/conversations.db')
     @redmine = RedmineClient.new(

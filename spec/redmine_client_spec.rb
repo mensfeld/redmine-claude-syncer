@@ -71,6 +71,28 @@ RSpec.describe RedmineClient do
     end
   end
 
+  describe '.parse_id' do
+    it 'returns the default when the value is nil' do
+      expect(described_class.parse_id('REDMINE_CLOSED_STATUS_ID', nil, 5)).to eq(5)
+    end
+
+    it 'returns the default when the value is empty' do
+      expect(described_class.parse_id('REDMINE_CLOSED_STATUS_ID', '', 5)).to eq(5)
+      expect(described_class.parse_id('REDMINE_CLOSED_STATUS_ID', ' ', 5)).to eq(5)
+    end
+
+    it 'parses the value as a base-10 integer' do
+      expect(described_class.parse_id('REDMINE_CLOSED_STATUS_ID', '6', 5)).to eq(6)
+      expect(described_class.parse_id('REDMINE_CLOSED_STATUS_ID', '08', 5)).to eq(8)
+    end
+
+    it 'raises an error naming the setting for a non-numeric value' do
+      expect do
+        described_class.parse_id('REDMINE_CLOSED_STATUS_ID', 'closed', 5)
+      end.to raise_error(described_class::InvalidIdError, 'REDMINE_CLOSED_STATUS_ID must be an integer, got "closed"')
+    end
+  end
+
   describe 'invalid IDs' do
     it 'raises an error naming the setting for a non-numeric ID' do
       expect do

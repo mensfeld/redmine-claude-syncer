@@ -2,6 +2,7 @@
 
 require 'spec_helper'
 require 'syncer'
+require 'tmpdir'
 
 RSpec.describe Syncer do
   describe '#initialize' do
@@ -23,6 +24,46 @@ RSpec.describe Syncer do
 
       syncer = described_class.new(config)
       expect(syncer).to be_a(Syncer)
+    end
+  end
+
+  describe 'closed status ID' do
+    def close_status_for(value)
+      redmine = instance_double(RedmineClient, create_issue: { 'id' => 20 }, process_messages: nil)
+      status = nil
+      allow(redmine).to receive(:close_issue) { |_id, _note, status_id| status = status_id }
+      allow(RedmineClient).to receive(:new).and_return(redmine)
+
+      Dir.mktmpdir do |dir|
+        syncer = described_class.new(
+          database_path: File.join(dir, 'db.sqlite'), log_file: File.join(dir, 'sync.log'), log_level: 'ERROR',
+          redmine_url: 'https://redmine.example.com', redmine_closed_status_id: value
+        )
+        syncer.db.create_conversation('conv-1', 10, 'm0', described_class::CONTENT_VERSION - 1)
+        syncer.import(instance_double(ClaudeExportProcessor, process: [{ id: 'conv-1', messages: [{ id: 'm1' }] }]))
+      end
+
+      status
+    end
+
+    it 'closes a superseded issue with status 5 when the ID is unset or empty' do
+      expect(close_status_for(nil)).to eq(5)
+      expect(close_status_for('')).to eq(5)
+    end
+
+    it 'closes a superseded issue with the given status ID' do
+      expect(close_status_for('6')).to eq(6)
+    end
+
+    it 'raises an error naming the setting for a non-numeric ID' do
+      expect do
+        described_class.new(
+          database_path: 'tmp/test_conversations.db',
+          log_file: 'tmp/test.log',
+          redmine_url: 'https://redmine.example.com',
+          redmine_closed_status_id: 'closed'
+        )
+      end.to raise_error(RedmineClient::InvalidIdError, 'REDMINE_CLOSED_STATUS_ID must be an integer, got "closed"')
     end
   end
 
