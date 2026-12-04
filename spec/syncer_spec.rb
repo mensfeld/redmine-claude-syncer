@@ -26,6 +26,39 @@ RSpec.describe Syncer do
     end
   end
 
+  describe 'closed status ID' do
+    def closed_status_id(value)
+      described_class.new(
+        database_path: 'tmp/test_conversations.db',
+        log_file: 'tmp/test.log',
+        log_level: 'ERROR',
+        redmine_url: 'https://redmine.example.com',
+        redmine_human_api_key: 'h', redmine_claude_api_key: 'c',
+        redmine_project_id: 'p', redmine_human_user_id: 1, redmine_claude_user_id: 2,
+        redmine_closed_status_id: value
+      ).instance_variable_get(:@closed_status_id)
+    end
+
+    it 'uses status 5 when the ID is nil' do
+      expect(closed_status_id(nil)).to eq(5)
+    end
+
+    it 'uses status 5 when the ID is an empty string' do
+      expect(closed_status_id('')).to eq(5)
+      expect(closed_status_id(' ')).to eq(5)
+    end
+
+    it 'parses the given ID as a base-10 integer' do
+      expect(closed_status_id('6')).to eq(6)
+      expect(closed_status_id('08')).to eq(8)
+    end
+
+    it 'raises an error naming the setting for a non-numeric ID' do
+      expect { closed_status_id('closed') }
+        .to raise_error(RedmineClient::InvalidIdError, 'REDMINE_CLOSED_STATUS_ID must be an integer, got "closed"')
+    end
+  end
+
   describe '#messages_after' do
     let(:syncer) do
       described_class.new(
