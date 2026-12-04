@@ -7,8 +7,26 @@ require 'fileutils'
 
 # HTTP client for interacting with the Redmine REST API
 class RedmineClient
-  # Raised when a tracker, status or priority ID is not a base-10 integer
+  # Raised when an ID setting is not a base-10 integer
   class InvalidIdError < ArgumentError; end
+
+  class << self
+    # Converts an ID setting to an Integer, falling back to the default when it is unset or empty
+    #
+    # @param name [String] setting name used in the error message
+    # @param value [Integer, String, nil] configured value
+    # @param default [Integer] value used when the setting is unset or empty
+    # @return [Integer] parsed ID
+    # @raise [InvalidIdError] when the value is not a base-10 integer
+    def parse_id(name, value, default)
+      return value if value.is_a?(Integer)
+      return default if value.nil? || value.strip.empty?
+
+      Integer(value, 10)
+    rescue ArgumentError
+      raise InvalidIdError, "#{name} must be an integer, got #{value.inspect}"
+    end
+  end
 
   # Creates a new Redmine API client
   #
@@ -389,22 +407,6 @@ class RedmineClient
     end
     
     formatted
-  end
-
-  # Converts an ID setting to an Integer, falling back to the default when it is unset or empty
-  #
-  # @param name [String] setting name used in the error message
-  # @param value [Integer, String, nil] configured value
-  # @param default [Integer] value used when the setting is unset or empty
-  # @return [Integer] parsed ID
-  # @raise [InvalidIdError] when the value is not a base-10 integer
-  def self.parse_id(name, value, default)
-    return value if value.is_a?(Integer)
-    return default if value.nil? || value.strip.empty?
-
-    Integer(value, 10)
-  rescue ArgumentError
-    raise InvalidIdError, "#{name} must be an integer, got #{value.inspect}"
   end
 
   private
