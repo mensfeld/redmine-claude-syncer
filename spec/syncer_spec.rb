@@ -2,6 +2,7 @@
 
 require 'spec_helper'
 require 'syncer'
+require 'tmpdir'
 
 RSpec.describe Syncer do
   describe '#initialize' do
@@ -28,19 +29,20 @@ RSpec.describe Syncer do
 
   describe 'closed status ID' do
     def close_status_for(value)
-      syncer = described_class.new(
-        database_path: 'tmp/test_conversations.db', log_file: 'tmp/test.log', log_level: 'ERROR',
-        redmine_url: 'https://redmine.example.com', redmine_closed_status_id: value
-      )
-      db = syncer.instance_variable_get(:@db)
-      redmine = syncer.instance_variable_get(:@redmine)
-      allow(db).to receive(:reset_conversation_attachments)
-      allow(db).to receive(:repoint_conversation)
-      allow(syncer).to receive_messages(import_conversation: 20, sync_source_archive: nil, apply_tags: nil)
-
+      redmine = instance_double(RedmineClient, create_issue: { 'id' => 20 }, process_messages: nil)
       status = nil
       allow(redmine).to receive(:close_issue) { |_id, _note, status_id| status = status_id }
-      syncer.send(:supersede_conversation, { redmine_issue_id: 10 }, { id: 'conv-1', messages: [{ id: 'm1' }] })
+      allow(RedmineClient).to receive(:new).and_return(redmine)
+
+      Dir.mktmpdir do |dir|
+        syncer = described_class.new(
+          database_path: File.join(dir, 'db.sqlite'), log_file: File.join(dir, 'sync.log'), log_level: 'ERROR',
+          redmine_url: 'https://redmine.example.com', redmine_closed_status_id: value
+        )
+        syncer.db.create_conversation('conv-1', 10, 'm0', described_class::CONTENT_VERSION - 1)
+        syncer.import(instance_double(ClaudeExportProcessor, process: [{ id: 'conv-1', messages: [{ id: 'm1' }] }]))
+      end
+
       status
     end
 
