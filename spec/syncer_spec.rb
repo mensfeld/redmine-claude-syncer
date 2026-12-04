@@ -27,6 +27,32 @@ RSpec.describe Syncer do
   end
 
   describe 'closed status ID' do
+    def close_status_for(value)
+      syncer = described_class.new(
+        database_path: 'tmp/test_conversations.db', log_file: 'tmp/test.log', log_level: 'ERROR',
+        redmine_url: 'https://redmine.example.com', redmine_closed_status_id: value
+      )
+      db = syncer.instance_variable_get(:@db)
+      redmine = syncer.instance_variable_get(:@redmine)
+      allow(db).to receive(:reset_conversation_attachments)
+      allow(db).to receive(:repoint_conversation)
+      allow(syncer).to receive_messages(import_conversation: 20, sync_source_archive: nil, apply_tags: nil)
+
+      status = nil
+      allow(redmine).to receive(:close_issue) { |_id, _note, status_id| status = status_id }
+      syncer.send(:supersede_conversation, { redmine_issue_id: 10 }, { id: 'conv-1', messages: [{ id: 'm1' }] })
+      status
+    end
+
+    it 'closes a superseded issue with status 5 when the ID is unset or empty' do
+      expect(close_status_for(nil)).to eq(5)
+      expect(close_status_for('')).to eq(5)
+    end
+
+    it 'closes a superseded issue with the given status ID' do
+      expect(close_status_for('6')).to eq(6)
+    end
+
     it 'raises an error naming the setting for a non-numeric ID' do
       expect do
         described_class.new(
