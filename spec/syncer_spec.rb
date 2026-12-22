@@ -67,39 +67,47 @@ RSpec.describe Syncer do
     end
   end
 
-  describe '#messages_after' do
-    let(:syncer) do
-      described_class.new(
-        database_path: 'tmp/test_conversations.db',
-        log_file: 'tmp/test.log',
-        log_level: 'ERROR',
-        redmine_url: 'https://redmine.example.com',
-        redmine_human_api_key: 'h', redmine_claude_api_key: 'c',
-        redmine_project_id: 'p', redmine_human_user_id: 1, redmine_claude_user_id: 2
-      )
+  describe 'importing new messages of an already imported conversation' do
+    def posted_after(messages, last_id)
+      redmine = instance_double(RedmineClient)
+      posted = []
+      allow(redmine).to receive(:process_messages) { |_issue_id, new_messages| posted.concat(new_messages) }
+      allow(RedmineClient).to receive(:new).and_return(redmine)
+
+      Dir.mktmpdir do |dir|
+        syncer = described_class.new(
+          database_path: File.join(dir, 'db.sqlite'), log_file: File.join(dir, 'sync.log'), log_level: 'ERROR',
+          redmine_url: 'https://redmine.example.com'
+        )
+        syncer.db.create_conversation('conv-1', 10, last_id, described_class::CONTENT_VERSION)
+        syncer.import(instance_double(ClaudeExportProcessor, process: [{ id: 'conv-1', messages: messages }]))
+        expect(File.read(File.join(dir, 'sync.log'))).not_to include('Failed to process conversation')
+      end
+
+      posted
     end
 
     let(:messages) { [{ id: 'a' }, { id: 'b' }, { id: 'c' }] }
 
-    it 'returns messages after the last processed one by position' do
-      expect(syncer.send(:messages_after, messages, 'a')).to eq([{ id: 'b' }, { id: 'c' }])
+    it 'posts the messages after the last processed one by position' do
+      expect(posted_after(messages, 'a')).to eq([{ id: 'b' }, { id: 'c' }])
     end
 
-    it 'returns an empty array when the last message is the most recent' do
-      expect(syncer.send(:messages_after, messages, 'c')).to eq([])
+    it 'posts nothing when the last message is the most recent' do
+      expect(posted_after(messages, 'c')).to eq([])
     end
 
-    it 'returns all messages when there is no last processed id' do
-      expect(syncer.send(:messages_after, messages, nil)).to eq(messages)
+    it 'posts all messages when there is no last processed id' do
+      expect(posted_after(messages, nil)).to eq(messages)
     end
 
-    it 'returns empty (no duplicates) when the last id is not found' do
-      expect(syncer.send(:messages_after, messages, 'missing')).to eq([])
+    it 'posts nothing (no duplicates) when the last id is not found' do
+      expect(posted_after(messages, 'missing')).to eq([])
     end
 
     it 'works regardless of id ordering (random UUIDs)' do
       shuffled = [{ id: 'zzz' }, { id: 'aaa' }, { id: 'mmm' }]
-      expect(syncer.send(:messages_after, shuffled, 'zzz')).to eq([{ id: 'aaa' }, { id: 'mmm' }])
+      expect(posted_after(shuffled, 'zzz')).to eq([{ id: 'aaa' }, { id: 'mmm' }])
     end
   end
 
