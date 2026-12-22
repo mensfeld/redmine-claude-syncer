@@ -81,6 +81,7 @@ RSpec.describe Syncer do
         )
         syncer.db.create_conversation('conv-1', 10, last_id, described_class::CONTENT_VERSION)
         syncer.import(instance_double(ClaudeExportProcessor, process: [{ id: 'conv-1', messages: messages }]))
+        expect(File.read(File.join(dir, 'sync.log'))).not_to include('Failed to process conversation')
       end
 
       posted
