@@ -16,8 +16,9 @@ be run repeatedly (e.g. weekly): it's incremental and only adds what's new.
 - Renders the full message content as notes: text, thinking, tool calls and tool results
 - Uploads all attachments and artifacts: user documents, Claude artifacts, created files
   (final version after edits), inline code blocks, and oversized blocks as files
-- Imports Claude Projects (description, custom instructions and knowledge docs); coding
-  sessions also attach the raw `.jsonl` transcript for full fidelity
+- Imports Claude Projects (description, custom instructions and knowledge docs); every
+  conversation/session also attaches a compressed source snapshot (a ZIP of the raw source
+  data) for full fidelity
 - Tags issues by source for easy filtering: `claude`/`web`, `coding-session`/`claude-code`/`<project>`, `claude`/`project`
 - Sets issue `start_date` and leads each note with its original timestamp (Redmine can't backdate `created_on`)
 - Creates issues oldest-first so issue IDs follow the conversation timeline
@@ -112,7 +113,8 @@ same `db/conversations.db` so re-runs know what's already imported). On each run
   or `claude` + `project` — so you can filter by type/agent/project.
 - `start_date` is set to the conversation's original date; each note also leads with its timestamp.
 - The full message content is rendered (text, thinking, tool calls/results); attachments,
-  artifacts, created files and code blocks are uploaded; coding sessions also attach the raw `.jsonl`.
+  artifacts, created files and code blocks are uploaded; each issue also gets a compressed
+  source snapshot.
 
 ## Directory Structure
 
