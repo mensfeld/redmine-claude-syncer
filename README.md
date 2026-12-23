@@ -113,8 +113,8 @@ same `db/conversations.db` so re-runs know what's already imported). On each run
   or `claude` + `project` — so you can filter by type/agent/project.
 - `start_date` is set to the conversation's original date; each note also leads with its timestamp.
 - The full message content is rendered (text, thinking, tool calls/results); attachments,
-  artifacts, created files and code blocks are uploaded; each issue also gets a compressed
-  source snapshot.
+  artifacts, created files and code blocks are uploaded; conversations and coding sessions
+  also get a compressed source snapshot when their source is new or changed.
 
 ## Directory Structure
 
