@@ -3,14 +3,8 @@ GEM
   specs:
     diff-lcs (1.6.2)
     dotenv (3.2.0)
-    fileutils (1.8.1)
     json (3.2.0)
     logger (1.7.0)
-    net-http (0.10.0)
-      net-protocol (>= 0.3.0)
-      uri (>= 0.11.1)
-    net-protocol (0.4.0)
-      timeout
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
@@ -31,8 +25,6 @@ GEM
     sqlite3 (2.10.2-x86-linux-gnu)
     sqlite3 (2.10.2-x86_64-darwin)
     sqlite3 (2.10.2-x86_64-linux-gnu)
-    timeout (0.6.1)
-    uri (1.1.2)
     warning (1.6.0)
     yard (0.9.46)
     yard-lint (1.15.0)
@@ -50,10 +42,8 @@ PLATFORMS
 
 DEPENDENCIES
   dotenv (~> 3.0)
-  fileutils (~> 1.7)
   json (~> 3.0)
   logger (~> 1.5)
-  net-http (~> 0.2)
   rspec (~> 3.13)
   rubyzip (~> 3.0)
   sqlite3 (~> 2.0)
