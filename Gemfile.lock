@@ -5,6 +5,7 @@ GEM
     dotenv (3.2.0)
     json (3.2.0)
     logger (1.7.0)
+    mini_portile2 (2.8.9)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
@@ -19,6 +20,8 @@ GEM
       rspec-support (~> 3.13.0)
     rspec-support (3.13.8)
     rubyzip (3.7.1)
+    sqlite3 (2.10.2)
+      mini_portile2 (~> 2.8.0)
     sqlite3 (2.10.2-aarch64-linux-gnu)
     sqlite3 (2.10.2-arm-linux-gnu)
     sqlite3 (2.10.2-arm64-darwin)
@@ -36,6 +39,7 @@ PLATFORMS
   aarch64-linux
   arm-linux
   arm64-darwin
+  ruby
   x86-linux
   x86_64-darwin
   x86_64-linux
